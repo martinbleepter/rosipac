@@ -22,10 +22,10 @@ export default function App() {
         <Route path="/auth" element={!session ? <AuthPage /> : <Navigate to="/" />} />
         {session && (
           <>
-            <Route path="/" element={<InventoryList />} />
-            <Route path="/item/:id" element={<ItemDetail />} />
-            <Route path="/history" element={<HistoryPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/" element={<Layout><InventoryList /></Layout>} />
+  <Route path="/item/:id" element={<Layout><ItemDetail /></Layout>} />
+  <Route path="/history" element={<Layout><HistoryPage /></Layout>} />
+  <Route path="/profile" element={<Layout><ProfilePage /></Layout>} />
           </>
         )}
         <Route path="*" element={<Navigate to={session ? '/' : '/auth'} />} />
