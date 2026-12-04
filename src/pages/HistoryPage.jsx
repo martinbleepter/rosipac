@@ -19,14 +19,11 @@ export default function HistoryPage() {
 
   return (
     <MaskReveal>
-      <div className="p-4 pb-20">
+      <div className="p-4">
         <h1 className="text-2xl font-bold mb-4">Activity History</h1>
         <div className="space-y-3">
           {logs.map(log => (
-            <div
-              key={log.id}
-              className="p-4 bg-white rounded-2xl shadow-sm"
-            >
+            <div key={log.id} className="p-4 bg-white rounded-2xl shadow-sm">
               <p className="text-sm">
                 <strong className="font-display">{log.user.username}</strong> {log.action}{' '}
                 <strong>{log.item?.name}</strong>
