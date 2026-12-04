@@ -47,7 +47,7 @@ export default function InventoryList() {
                 <div>
                   <p className="font-semibold">{item.name}</p>
                   <p className="text-sm text-gray-500">Qty: {item.quantity}</p>
-                  <p className="text-xs text-gray-400">by {item.owner.username}</p>
+                  <p className="text-xs text-gray-400 font-display">by {item.owner.username}</p>
                 </div>
               </div>
             </Link>
