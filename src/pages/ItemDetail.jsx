@@ -118,9 +118,9 @@ export default function ItemDetail() {
             {item.voice_url && (
               <audio controls src={item.voice_url} className="w-full mt-2" />
             )}
-            <div className="text-sm text-gray-500">
-              Added by {item.owner.username} · {new Date(item.created_at).toLocaleString()}
-            </div>
+            <div className="text-sm text-gray-500 font-display">
+  Added by {item.owner.username} · {new Date(item.created_at).toLocaleString()}
+</div>
             <div className="flex gap-3 mt-4">
               <button
                 onClick={() => setEditing(true)}
