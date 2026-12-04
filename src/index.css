@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Poppins + Playfair Display */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap');
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: #FCFFFC;
+  color: #0E1428;
+}
+
+/* Mask reveal for page entry */
+.mask-reveal {
+  @apply relative overflow-hidden rounded-2xl;
+}
+.mask-reveal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #0A369D;
+  transform: scaleX(1);
+  transform-origin: left;
+  animation: maskSlide 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  z-index: 10;
+  pointer-events: none;
+}
+@keyframes maskSlide {
+  0%   { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
