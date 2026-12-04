@@ -32,6 +32,23 @@ export default function ProfilePage() {
     fetchProfile();
   }
 
+  async function enablePush() {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return;
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: import.meta.env.VITE_VAPID_PUBLIC_KEY,
+    });
+    const { endpoint, keys } = sub.toJSON();
+    await supabase.from('push_subscriptions').upsert({
+      user_id: profile.id,
+      endpoint,
+      p256dh: keys.p256dh,
+      auth: keys.auth,
+    });
+  }
+
   async function logout() {
     await supabase.auth.signOut();
     navigate('/auth');
@@ -40,7 +57,7 @@ export default function ProfilePage() {
   if (!profile) return <p className="p-4">Loading...</p>;
 
   return (
-    <div className="p-4 pb-20">
+    <div className="p-4">
       <h1 className="text-2xl font-display mb-6">{username || 'Profile'}</h1>
       <div className="space-y-4">
         {profile.avatar_url && (
@@ -58,9 +75,15 @@ export default function ProfilePage() {
         <input type="file" accept="image/*" onChange={e => setAvatarFile(e.target.files[0])} />
         <button
           onClick={save}
-          className="w-full py-3 rounded-xl bg-[#0A369D] text-white font-medium"
+          className="w-full py-3 rounded-xl bg-brand text-white font-medium"
         >
           Save
+        </button>
+        <button
+          onClick={enablePush}
+          className="w-full py-3 rounded-xl bg-ink text-white font-medium"
+        >
+          Enable Push Notifications
         </button>
         <button
           onClick={logout}
