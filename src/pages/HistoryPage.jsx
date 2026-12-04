@@ -28,7 +28,7 @@ export default function HistoryPage() {
               className="p-4 bg-white rounded-2xl shadow-sm"
             >
               <p className="text-sm">
-                <strong>{log.user.username}</strong> {log.action}{' '}
+                <strong className="font-display">{log.user.username}</strong> {log.action}{' '}
                 <strong>{log.item?.name}</strong>
               </p>
               <p className="text-xs text-gray-400 mt-1">
