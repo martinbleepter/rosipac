@@ -12,6 +12,10 @@ export default function ItemDetail() {
   const [quantity, setQuantity] = useState(0);
   const [imageFile, setImageFile] = useState(null);
   const [voiceFile, setVoiceFile] = useState(null);
+  const [permissions, setPermissions] = useState([]);
+const [shareUsername, setShareUsername] = useState('');
+const [shareCanEdit, setShareCanEdit] = useState(false);
+const [currentUser, setCurrentUser] = useState(null);
 
   useEffect(() => {
     if (id === 'new') return; // create mode
