@@ -24,11 +24,12 @@ export default function InventoryList() {
   }
 
   return (
-    <div className="p-4 pb-20">
+    <div className="p-4">
       <header className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold">Inventory</h1>
-        <Link to="/profile" className="text-sm text-[#0A369D]">Profile</Link>
+        <Link to="/profile" className="text-sm text-brand">Profile</Link>
       </header>
+
       <div className="space-y-3">
         {items.map(item => (
           <MaskReveal key={item.id}>
@@ -47,7 +48,9 @@ export default function InventoryList() {
                 <div>
                   <p className="font-semibold">{item.name}</p>
                   <p className="text-sm text-gray-500">Qty: {item.quantity}</p>
-                  <p className="text-xs text-gray-400 font-display">by {item.owner.username}</p>
+                  <p className="text-xs text-gray-400 font-display">
+                    by {item.owner.username}
+                  </p>
                 </div>
               </div>
             </Link>
@@ -57,12 +60,13 @@ export default function InventoryList() {
           <p className="text-center text-gray-400 mt-10">No items yet. Add one below.</p>
         )}
       </div>
+
       <Link
         to="/item/new"
-        className="fixed bottom-6 right-6 w-14 h-14 rounded-full bg-[#0A369D] text-white flex items-center justify-center shadow-lg text-2xl font-bold"
+        className="fixed bottom-24 right-6 z-30 w-14 h-14 rounded-full bg-brand text-white flex items-center justify-center shadow-lg text-2xl font-bold"
       >
         +
       </Link>
     </div>
   );
-      }
+}
