@@ -41,7 +41,7 @@ export default function ProfilePage() {
 
   return (
     <div className="p-4 pb-20">
-      <h1 className="text-2xl font-bold mb-6">Profile</h1>
+      <h1 className="text-2xl font-display mb-6">{username || 'Profile'}</h1>
       <div className="space-y-4">
         {profile.avatar_url && (
           <img
