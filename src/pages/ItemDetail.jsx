@@ -21,6 +21,46 @@ const [currentUser, setCurrentUser] = useState(null);
     if (id === 'new') return; // create mode
     fetchItem();
   }, [id]);
+  useEffect(() => {
+  (async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    setCurrentUser(user);
+    if (id !== 'new') {
+      const { data } = await supabase
+        .from('item_permissions')
+        .select('id, can_edit, user:profiles!item_permissions_user_id_fkey(username), user_id')
+        .eq('item_id', id);
+      setPermissions(data || []);
+    }
+  })();
+}, [id]);
+
+async function grantPermission() {
+  if (!shareUsername.trim()) return;
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('id')
+    .eq('username', shareUsername.trim())
+    .single();
+  if (!profile) return alert('User not found');
+  await supabase.from('item_permissions').insert({
+    item_id: id,
+    user_id: profile.id,
+    can_edit: shareCanEdit,
+    granted_by: currentUser.id,
+  });
+  setShareUsername('');
+  const { data } = await supabase
+    .from('item_permissions')
+    .select('id, can_edit, user:profiles!item_permissions_user_id_fkey(username), user_id')
+    .eq('item_id', id);
+  setPermissions(data || []);
+}
+
+async function revokePermission(permId) {
+  await supabase.from('item_permissions').delete().eq('id', permId);
+  setPermissions(permissions.filter(p => p.id !== permId));
+}
 
   async function fetchItem() {
     const { data, error } = await supabase
