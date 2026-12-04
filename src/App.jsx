@@ -6,6 +6,7 @@ import InventoryList from './pages/InventoryList';
 import ItemDetail from './pages/ItemDetail';
 import HistoryPage from './pages/HistoryPage';
 import ProfilePage from './pages/ProfilePage';
+import Layout from './components/Layout';
 
 export default function App() {
   const [session, setSession] = useState(null);
