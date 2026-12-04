@@ -31,20 +31,22 @@ export default function Layout({ children }) {
   ];
 
   return (
-    <div className="min-h-screen pb-20 bg-paper text-ink">
+    <div className="min-h-screen pb-28 bg-transparent text-ink">
       {children}
+
       {toast && (
-        <div className="fixed top-4 inset-x-4 bg-brand text-white p-4 rounded-2xl shadow-lg z-50">
+        <div className="fixed top-4 inset-x-4 z-50 glass-toast text-white p-4 rounded-2xl animate-fade-up">
           <p className="font-medium text-sm">{toast.title}</p>
-          <p className="text-xs opacity-90">{toast.body}</p>
+          <p className="text-xs opacity-90 mt-0.5">{toast.body}</p>
         </div>
       )}
-      <nav className="fixed bottom-0 inset-x-0 bg-white shadow-[0_-2px_12px_rgba(14,20,40,0.06)] flex justify-around py-3 rounded-t-2xl">
+
+      <nav className="fixed bottom-0 inset-x-0 z-40 glass-nav flex justify-around py-3 rounded-t-2xl">
         {navItems.map(n => (
           <Link
             key={n.to}
             to={n.to}
-            className={`text-sm font-medium px-3 py-1 rounded-xl ${
+            className={`text-sm font-medium px-3 py-1 rounded-xl transition-colors ${
               pathname === n.to ? 'text-brand' : 'text-ink/60'
             }`}
           >
