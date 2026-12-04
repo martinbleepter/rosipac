@@ -13,54 +13,28 @@ export default function ItemDetail() {
   const [imageFile, setImageFile] = useState(null);
   const [voiceFile, setVoiceFile] = useState(null);
   const [permissions, setPermissions] = useState([]);
-const [shareUsername, setShareUsername] = useState('');
-const [shareCanEdit, setShareCanEdit] = useState(false);
-const [currentUser, setCurrentUser] = useState(null);
+  const [shareUsername, setShareUsername] = useState('');
+  const [shareCanEdit, setShareCanEdit] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
 
   useEffect(() => {
-    if (id === 'new') return; // create mode
+    if (id === 'new') return;
     fetchItem();
   }, [id]);
+
   useEffect(() => {
-  (async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    setCurrentUser(user);
-    if (id !== 'new') {
-      const { data } = await supabase
-        .from('item_permissions')
-        .select('id, can_edit, user:profiles!item_permissions_user_id_fkey(username), user_id')
-        .eq('item_id', id);
-      setPermissions(data || []);
-    }
-  })();
-}, [id]);
-
-async function grantPermission() {
-  if (!shareUsername.trim()) return;
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('id')
-    .eq('username', shareUsername.trim())
-    .single();
-  if (!profile) return alert('User not found');
-  await supabase.from('item_permissions').insert({
-    item_id: id,
-    user_id: profile.id,
-    can_edit: shareCanEdit,
-    granted_by: currentUser.id,
-  });
-  setShareUsername('');
-  const { data } = await supabase
-    .from('item_permissions')
-    .select('id, can_edit, user:profiles!item_permissions_user_id_fkey(username), user_id')
-    .eq('item_id', id);
-  setPermissions(data || []);
-}
-
-async function revokePermission(permId) {
-  await supabase.from('item_permissions').delete().eq('id', permId);
-  setPermissions(permissions.filter(p => p.id !== permId));
-}
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      setCurrentUser(user);
+      if (id !== 'new') {
+        const { data } = await supabase
+          .from('item_permissions')
+          .select('id, can_edit, user:profiles!item_permissions_user_id_fkey(username), user_id')
+          .eq('item_id', id);
+        setPermissions(data || []);
+      }
+    })();
+  }, [id]);
 
   async function fetchItem() {
     const { data, error } = await supabase
@@ -95,7 +69,7 @@ async function revokePermission(permId) {
         quantity,
         image_url: imageUrl,
         voice_url: voiceUrl,
-        added_by: (await supabase.auth.getUser()).data.user.id
+        added_by: (await supabase.auth.getUser()).data.user.id,
       }).select().single();
       if (!error) navigate(`/item/${data.id}`);
     } else {
@@ -104,7 +78,7 @@ async function revokePermission(permId) {
         quantity,
         image_url: imageUrl,
         voice_url: voiceUrl,
-        edited_by: (await supabase.auth.getUser()).data.user.id
+        edited_by: (await supabase.auth.getUser()).data.user.id,
       }).eq('id', id);
       setEditing(false);
       fetchItem();
@@ -117,12 +91,41 @@ async function revokePermission(permId) {
     navigate('/');
   }
 
+  async function grantPermission() {
+    if (!shareUsername.trim()) return;
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('username', shareUsername.trim())
+      .single();
+    if (!profile) return alert('User not found');
+    await supabase.from('item_permissions').insert({
+      item_id: id,
+      user_id: profile.id,
+      can_edit: shareCanEdit,
+      granted_by: currentUser.id,
+    });
+    setShareUsername('');
+    const { data } = await supabase
+      .from('item_permissions')
+      .select('id, can_edit, user:profiles!item_permissions_user_id_fkey(username), user_id')
+      .eq('item_id', id);
+    setPermissions(data || []);
+  }
+
+  async function revokePermission(permId) {
+    await supabase.from('item_permissions').delete().eq('id', permId);
+    setPermissions(permissions.filter(p => p.id !== permId));
+  }
+
   if (!item && id !== 'new') return <p className="p-4">Loading...</p>;
 
   return (
     <MaskReveal>
-      <div className="p-4 pb-24">
-        <button onClick={() => navigate(-1)} className="mb-4 text-[#0A369D]">← Back</button>
+      <div className="p-4">
+        <button onClick={() => navigate(-1)} className="mb-4 text-brand">
+          ← Back
+        </button>
 
         {id === 'new' || editing ? (
           <div className="space-y-4">
@@ -143,7 +146,7 @@ async function revokePermission(permId) {
             <input type="file" accept="audio/*" onChange={e => setVoiceFile(e.target.files[0])} />
             <button
               onClick={save}
-              className="w-full py-3 rounded-xl bg-[#0A369D] text-white font-medium"
+              className="w-full py-3 rounded-xl bg-brand text-white font-medium"
             >
               Save
             </button>
@@ -163,12 +166,12 @@ async function revokePermission(permId) {
               <audio controls src={item.voice_url} className="w-full mt-2" />
             )}
             <div className="text-sm text-gray-500 font-display">
-  Added by {item.owner.username} · {new Date(item.created_at).toLocaleString()}
-</div>
+              Added by {item.owner.username} · {new Date(item.created_at).toLocaleString()}
+            </div>
             <div className="flex gap-3 mt-4">
               <button
                 onClick={() => setEditing(true)}
-                className="flex-1 py-2 rounded-xl bg-[#0A369D] text-white"
+                className="flex-1 py-2 rounded-xl bg-brand text-white"
               >
                 Edit
               </button>
@@ -181,7 +184,53 @@ async function revokePermission(permId) {
             </div>
           </div>
         )}
+
+        {id !== 'new' && item?.owner_id === currentUser?.id && (
+          <div className="mt-8 p-4 bg-white rounded-2xl">
+            <h2 className="font-medium mb-3">Share with others</h2>
+            <div className="flex gap-2 mb-3">
+              <input
+                className="flex-1 p-2 rounded-xl bg-paper shadow-sm border-0 text-sm"
+                placeholder="Username"
+                value={shareUsername}
+                onChange={e => setShareUsername(e.target.value)}
+              />
+              <label className="flex items-center text-xs gap-1">
+                <input
+                  type="checkbox"
+                  checked={shareCanEdit}
+                  onChange={e => setShareCanEdit(e.target.checked)}
+                />
+                Edit
+              </label>
+              <button
+                onClick={grantPermission}
+                className="px-3 rounded-xl bg-brand text-white text-sm"
+              >
+                Grant
+              </button>
+            </div>
+            <ul className="space-y-2">
+              {permissions.map(p => (
+                <li key={p.id} className="flex justify-between items-center text-sm">
+                  <span className="font-display">{p.user.username}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-ink/60">
+                      {p.can_edit ? 'can edit' : 'view only'}
+                    </span>
+                    <button
+                      onClick={() => revokePermission(p.id)}
+                      className="text-xs text-red-500"
+                    >
+                      Revoke
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </MaskReveal>
   );
-    }
+  }
