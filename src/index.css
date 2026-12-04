@@ -2,16 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Poppins + Playfair Display */
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap');
 
 body {
   font-family: 'Poppins', sans-serif;
-  background-color: #FCFFFC;
   color: #0E1428;
+  background: linear-gradient(180deg, #FCFFFC 0%, #F3F6FF 100%);
+  min-height: 100vh;
 }
 
-/* Mask reveal for page entry */
+/* Page entry mask reveal */
 .mask-reveal {
   @apply relative overflow-hidden rounded-2xl;
 }
@@ -26,7 +26,40 @@ body {
   z-index: 10;
   pointer-events: none;
 }
+
 @keyframes maskSlide {
   0%   { transform: scaleX(1); }
   100% { transform: scaleX(0); }
+}
+
+.animate-mask-slide {
+  animation: maskSlide 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Onboarding fade-up */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up {
+  opacity: 0;
+  animation: fadeUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Glass surfaces (nav + toast only) */
+.glass-nav {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    0 -4px 24px rgba(10, 54, 157, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.glass-toast {
+  background: rgba(10, 54, 157, 0.78);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  box-shadow:
+    0 8px 32px rgba(10, 54, 157, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
