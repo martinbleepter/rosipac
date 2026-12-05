@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { supabase } from '../supabase';
 import { useNavigate } from 'react-router-dom';
 
@@ -6,6 +6,12 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState(null);
   const [username, setUsername] = useState('');
   const [avatarFile, setAvatarFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  
+  const cameraRef = useRef(null);
+  const galleryRef = useRef(null);
+  const [showImagePicker, setShowImagePicker] = useState(false);
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -18,6 +24,7 @@ export default function ProfilePage() {
     const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single();
     setProfile(data);
     setUsername(data.username);
+    setPreviewUrl(data.avatar_url);
   }
 
   async function save() {
@@ -32,22 +39,14 @@ export default function ProfilePage() {
     fetchProfile();
   }
 
-  async function enablePush() {
-    const perm = await Notification.requestPermission();
-    if (perm !== 'granted') return;
-    const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: import.meta.env.VITE_VAPID_PUBLIC_KEY,
-    });
-    const { endpoint, keys } = sub.toJSON();
-    await supabase.from('push_subscriptions').upsert({
-      user_id: profile.id,
-      endpoint,
-      p256dh: keys.p256dh,
-      auth: keys.auth,
-    });
-  }
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setAvatarFile(file);
+      setPreviewUrl(URL.createObjectURL(file));
+      setShowImagePicker(false);
+    }
+  };
 
   async function logout() {
     await supabase.auth.signOut();
@@ -58,30 +57,26 @@ export default function ProfilePage() {
 
   return (
     <div className="px-5 pt-8 pb-4">
-      <h1 className="text-2xl font-display mb-8">{username || 'Profile'}</h1>
-      
-      <div className="flex flex-col gap-6">
-        <div className="flex items-center gap-5 bg-white p-5 rounded-3xl shadow-sm">
-          {profile.avatar_url ? (
-            <img
-              src={profile.avatar_url}
-              alt="Avatar"
-              className="w-20 h-20 rounded-full object-cover shrink-0 border-2 border-paper shadow-sm"
-            />
+      {/* Top Header */}
+      <div className="flex flex-col items-center gap-4 mb-10">
+        <div className="relative">
+          {previewUrl ? (
+            <img src={previewUrl} alt="Avatar" className="w-24 h-24 rounded-full object-cover shadow-md border-4 border-white" />
           ) : (
-            <div className="w-20 h-20 rounded-full bg-paper flex items-center justify-center text-2xl shrink-0 text-brand font-bold">
+            <div className="w-24 h-24 rounded-full bg-brand text-white flex items-center justify-center text-3xl font-bold shadow-md border-4 border-white">
               {username.charAt(0).toUpperCase()}
             </div>
           )}
-          
-          <div className="flex-1 min-w-0">
-            <label className="text-xs text-ink/60 font-medium mb-1 block">Change Avatar</label>
-            <input type="file" accept="image/*" onChange={e => setAvatarFile(e.target.files[0])} className="text-sm w-full" />
-          </div>
+          <button onClick={() => setShowImagePicker(true)} className="absolute bottom-0 right-0 bg-white p-2 rounded-full shadow-lg text-brand">
+            ✏️
+          </button>
         </div>
-
+        <h1 className="text-2xl font-display font-semibold">{username || 'Profile'}</h1>
+      </div>
+      
+      <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
-           <label className="text-xs text-ink/60 font-medium ml-1">Username</label>
+           <label className="text-xs text-ink/60 font-medium ml-1">Update Username</label>
            <input
             className="w-full px-5 py-4 rounded-2xl bg-white shadow-sm border-0 focus:ring-2 focus:ring-brand outline-none text-sm"
             value={username}
@@ -89,29 +84,38 @@ export default function ProfilePage() {
           />
         </div>
 
-        <button
-          onClick={save}
-          className="w-full py-4 mt-2 rounded-2xl bg-brand text-white font-medium shadow-md"
-        >
+        <button onClick={save} className="w-full py-4 mt-2 rounded-2xl bg-brand text-white font-medium shadow-md">
           Save Changes
         </button>
         
         <div className="h-px w-full bg-ink/5 my-2"></div>
-
-        <button
-          onClick={enablePush}
-          className="w-full py-4 rounded-2xl bg-ink text-white font-medium shadow-md"
-        >
-          Enable Push Notifications
-        </button>
         
-        <button
-          onClick={logout}
-          className="w-full py-4 rounded-2xl bg-red-50 text-red-600 font-medium"
-        >
+        <button onClick={logout} className="w-full py-4 rounded-2xl bg-red-50 text-red-600 font-medium">
           Log Out
         </button>
       </div>
+
+      {/* Hidden Inputs for Camera and Gallery */}
+      <input type="file" accept="image/*" capture="user" ref={cameraRef} className="hidden" onChange={handleFileChange} />
+      <input type="file" accept="image/*" ref={galleryRef} className="hidden" onChange={handleFileChange} />
+
+      {/* Action Sheet for Image Picker */}
+      {showImagePicker && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm" onClick={() => setShowImagePicker(false)}>
+          <div className="w-full bg-white rounded-t-3xl p-6 pb-12 flex flex-col gap-3 animate-slide-up" onClick={e => e.stopPropagation()}>
+            <h3 className="text-center font-medium text-ink mb-2">Change Profile Picture</h3>
+            <button onClick={() => cameraRef.current.click()} className="w-full py-4 rounded-xl bg-brand text-white font-medium shadow-md">
+              Take Photo (Camera)
+            </button>
+            <button onClick={() => galleryRef.current.click()} className="w-full py-4 rounded-xl bg-paper text-ink font-medium">
+              Choose from Gallery
+            </button>
+            <button onClick={() => setShowImagePicker(false)} className="w-full py-3 mt-2 text-ink/50 font-medium text-sm">
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
-}
+        }
