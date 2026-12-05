@@ -85,4 +85,4 @@ export default function AuthPage() {
       </button>
     </div>
   );
-            }
+      }
