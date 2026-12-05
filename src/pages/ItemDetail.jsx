@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
 import MaskReveal from '../components/MaskReveal';
+import TextMask from '../components/TextMask';
 
 export default function ItemDetail() {
   const { id } = useParams();
@@ -10,9 +11,20 @@ export default function ItemDetail() {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
   const [quantity, setQuantity] = useState(0);
+  
   const [imageFile, setImageFile] = useState(null);
   const [voiceFile, setVoiceFile] = useState(null);
   
+  const cameraRef = useRef(null);
+  const galleryRef = useRef(null);
+  const [showImagePicker, setShowImagePicker] = useState(false);
+
+  // Audio Recording State
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordTime, setRecordTime] = useState(0);
+  const [mediaRecorder, setMediaRecorder] = useState(null);
+  const timerRef = useRef(null);
+
   const [permissions, setPermissions] = useState([]);
   const [shareUsername, setShareUsername] = useState('');
   const [shareCanEdit, setShareCanEdit] = useState(false);
@@ -50,9 +62,10 @@ export default function ItemDetail() {
     }
   }
 
-  async function uploadFile(bucket, file) {
+  async function uploadFile(bucket, file, defaultExt = '') {
     if (!file) return null;
-    const path = `${Date.now()}_${file.name}`;
+    const ext = file.name ? file.name.split('.').pop() : defaultExt;
+    const path = `${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
     const { error } = await supabase.storage.from(bucket).upload(path, file);
     if (error) throw error;
     const { data } = supabase.storage.from(bucket).getPublicUrl(path);
@@ -61,7 +74,7 @@ export default function ItemDetail() {
 
   async function save() {
     const imageUrl = imageFile ? await uploadFile('rosipac-assets', imageFile) : item?.image_url;
-    const voiceUrl = voiceFile ? await uploadFile('rosipac-assets', voiceFile) : item?.voice_url;
+    const voiceUrl = voiceFile ? await uploadFile('rosipac-assets', voiceFile, 'webm') : item?.voice_url;
 
     if (id === 'new') {
       const { data, error } = await supabase.from('inventory_items').insert({
@@ -92,19 +105,63 @@ export default function ItemDetail() {
     navigate('/');
   }
 
+  // --- AUDIO RECORDING LOGIC ---
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      const chunks = [];
+
+      recorder.ondataavailable = (e) => chunks.push(e.data);
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'audio/webm' });
+        const file = new File([blob], 'voice_note.webm', { type: 'audio/webm' });
+        setVoiceFile(file);
+      };
+
+      recorder.start();
+      setMediaRecorder(recorder);
+      setIsRecording(true);
+      setRecordTime(0);
+      
+      timerRef.current = setInterval(() => {
+        setRecordTime(prev => {
+          if (prev >= 179) { // 3 mins limit (180s)
+            recorder.stop();
+            setIsRecording(false);
+            clearInterval(timerRef.current);
+            return 180;
+          }
+          return prev + 1;
+        });
+      }, 1000);
+    } catch (err) {
+      alert('Microphone access denied or not available.');
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+    }
+    clearInterval(timerRef.current);
+    setIsRecording(false);
+  };
+
+  const formatTime = (secs) => {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  };
+
+  // --- SHARING LOGIC ---
   async function grantPermission() {
     if (!shareUsername.trim()) return;
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('username', shareUsername.trim())
-      .single();
+    const { data: profile } = await supabase.from('profiles').select('id').eq('username', shareUsername.trim()).single();
     if (!profile) return alert('User not found');
+    
     await supabase.from('item_permissions').insert({
-      item_id: id,
-      user_id: profile.id,
-      can_edit: shareCanEdit,
-      granted_by: currentUser.id,
+      item_id: id, user_id: profile.id, can_edit: shareCanEdit, granted_by: currentUser.id,
     });
     setShareUsername('');
     const { data } = await supabase
@@ -132,49 +189,52 @@ export default function ItemDetail() {
           <div className="flex flex-col gap-4 bg-white p-5 rounded-3xl shadow-sm">
             <input
               className="w-full px-4 py-3 rounded-xl bg-paper shadow-sm border-0 focus:ring-2 focus:ring-brand outline-none text-sm"
-              placeholder="Product name"
-              value={name}
-              onChange={e => setName(e.target.value)}
+              placeholder="Product name" value={name} onChange={e => setName(e.target.value)}
             />
             <input
               className="w-full px-4 py-3 rounded-xl bg-paper shadow-sm border-0 focus:ring-2 focus:ring-brand outline-none text-sm"
-              type="number"
-              placeholder="Quantity"
-              value={quantity}
-              onChange={e => setQuantity(+e.target.value)}
+              type="number" placeholder="Quantity" value={quantity} onChange={e => setQuantity(+e.target.value)}
             />
+            
+            {/* Image Picker Button */}
             <div className="flex flex-col gap-2 mt-2">
               <label className="text-xs text-ink/60 font-medium ml-1">Product Image</label>
-              <input type="file" accept="image/*" onChange={e => setImageFile(e.target.files[0])} className="text-sm" />
+              <button onClick={() => setShowImagePicker(true)} className="w-full py-3 rounded-xl bg-paper border border-ink/5 text-sm text-ink/70 font-medium">
+                {imageFile ? 'Image Selected ✓' : 'Add Photo (Camera or Gallery)'}
+              </button>
             </div>
-            <div className="flex flex-col gap-2">
-              <label className="text-xs text-ink/60 font-medium ml-1">Voice Note</label>
-              <input type="file" accept="audio/*" onChange={e => setVoiceFile(e.target.files[0])} className="text-sm" />
+
+            {/* Audio Recorder */}
+            <div className="flex flex-col gap-2 mt-2">
+              <label className="text-xs text-ink/60 font-medium ml-1">Voice Note (Max 3 mins)</label>
+              {!isRecording ? (
+                 <button onClick={startRecording} className="w-full py-3 rounded-xl bg-red-50 text-red-600 font-medium text-sm flex justify-center items-center gap-2">
+                   🎤 {voiceFile ? 'Re-record Voice Note' : 'Start Recording'}
+                 </button>
+              ) : (
+                <button onClick={stopRecording} className="w-full py-3 rounded-xl bg-red-500 text-white font-medium text-sm flex justify-center items-center gap-2 animate-pulse">
+                   ⏹ Stop Recording ({formatTime(recordTime)})
+                </button>
+              )}
+              {voiceFile && !isRecording && <p className="text-xs text-brand text-center">Voice note ready to save.</p>}
             </div>
-            <button
-              onClick={save}
-              className="w-full py-4 mt-2 rounded-xl bg-brand text-white font-medium shadow-md"
-            >
+
+            <button onClick={save} className="w-full py-4 mt-2 rounded-xl bg-brand text-white font-medium shadow-md">
               Save Item
             </button>
           </div>
         ) : (
           <div className="flex flex-col gap-5">
             {item.image_url && (
-              <img
-                src={item.image_url}
-                alt={item.name}
-                className="w-full h-64 object-cover rounded-3xl shadow-sm"
-              />
+              <img src={item.image_url} alt={item.name} className="w-full h-64 object-cover rounded-3xl shadow-sm" />
             )}
+            
             <div>
-              <h1 className="text-2xl font-bold text-ink">{item.name}</h1>
-              <p className="text-lg text-ink/80 mt-1">Quantity: {item.quantity}</p>
+              <TextMask text={item.name} className="text-2xl font-bold text-ink" />
+              <TextMask text={`Quantity: ${item.quantity}`} className="text-lg text-ink/80 mt-1" delay={100} />
             </div>
             
-            {item.voice_url && (
-              <audio controls src={item.voice_url} className="w-full mt-1" />
-            )}
+            {item.voice_url && <audio controls src={item.voice_url} className="w-full mt-1" />}
             
             <div className="text-sm text-ink/50 font-display bg-white/50 px-4 py-3 rounded-xl">
               Added by {item.owner.username} <br/>
@@ -182,45 +242,30 @@ export default function ItemDetail() {
             </div>
             
             <div className="flex gap-3 mt-4">
-              <button
-                onClick={() => setEditing(true)}
-                className="flex-1 py-3.5 rounded-xl bg-brand text-white font-medium shadow-md"
-              >
+              <button onClick={() => setEditing(true)} className="flex-1 py-3.5 rounded-xl bg-brand text-white font-medium shadow-md">
                 Edit
               </button>
-              <button
-                onClick={remove}
-                className="flex-1 py-3.5 rounded-xl bg-red-500 text-white font-medium shadow-md"
-              >
+              <button onClick={remove} className="flex-1 py-3.5 rounded-xl bg-red-500 text-white font-medium shadow-md">
                 Delete
               </button>
             </div>
           </div>
         )}
 
+        {/* Share Section */}
         {id !== 'new' && item?.owner_id === currentUser?.id && (
           <div className="mt-8 p-5 bg-white rounded-3xl shadow-sm">
             <h2 className="font-semibold text-sm mb-4">Share with others</h2>
             <div className="flex gap-2 mb-4 items-center">
               <input
                 className="flex-1 px-3 py-2 rounded-xl bg-paper text-sm focus:ring-2 focus:ring-brand outline-none border-0 shadow-sm"
-                placeholder="Username"
-                value={shareUsername}
-                onChange={e => setShareUsername(e.target.value)}
+                placeholder="Username" value={shareUsername} onChange={e => setShareUsername(e.target.value)}
               />
               <label className="flex items-center text-xs text-ink/70 gap-1 shrink-0">
-                <input
-                  type="checkbox"
-                  checked={shareCanEdit}
-                  onChange={e => setShareCanEdit(e.target.checked)}
-                  className="rounded text-brand focus:ring-brand"
-                />
+                <input type="checkbox" checked={shareCanEdit} onChange={e => setShareCanEdit(e.target.checked)} className="rounded text-brand focus:ring-brand" />
                 Edit
               </label>
-              <button
-                onClick={grantPermission}
-                className="px-4 py-2 rounded-xl bg-ink text-white text-xs font-medium shrink-0"
-              >
+              <button onClick={grantPermission} className="px-4 py-2 rounded-xl bg-ink text-white text-xs font-medium shrink-0">
                 Grant
               </button>
             </div>
@@ -232,10 +277,7 @@ export default function ItemDetail() {
                     <span className="text-[10px] uppercase tracking-wide text-ink/40 bg-paper px-2 py-1 rounded-md">
                       {p.can_edit ? 'Can Edit' : 'View Only'}
                     </span>
-                    <button
-                      onClick={() => revokePermission(p.id)}
-                      className="text-xs text-red-500 font-medium"
-                    >
+                    <button onClick={() => revokePermission(p.id)} className="text-xs text-red-500 font-medium">
                       Revoke
                     </button>
                   </div>
@@ -245,6 +287,28 @@ export default function ItemDetail() {
           </div>
         )}
       </div>
+
+      {/* Hidden Inputs for Camera and Gallery */}
+      <input type="file" accept="image/*" capture="environment" ref={cameraRef} className="hidden" onChange={e => { setImageFile(e.target.files[0]); setShowImagePicker(false); }} />
+      <input type="file" accept="image/*" ref={galleryRef} className="hidden" onChange={e => { setImageFile(e.target.files[0]); setShowImagePicker(false); }} />
+
+      {/* Action Sheet for Image Picker */}
+      {showImagePicker && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm" onClick={() => setShowImagePicker(false)}>
+          <div className="w-full bg-white rounded-t-3xl p-6 pb-12 flex flex-col gap-3 animate-slide-up" onClick={e => e.stopPropagation()}>
+            <h3 className="text-center font-medium text-ink mb-2">Add Product Image</h3>
+            <button onClick={() => cameraRef.current.click()} className="w-full py-4 rounded-xl bg-brand text-white font-medium shadow-md">
+              Take Photo (Camera)
+            </button>
+            <button onClick={() => galleryRef.current.click()} className="w-full py-4 rounded-xl bg-paper text-ink font-medium">
+              Choose from Gallery
+            </button>
+            <button onClick={() => setShowImagePicker(false)} className="w-full py-3 mt-2 text-ink/50 font-medium text-sm">
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
     </MaskReveal>
   );
-                }
+          }
