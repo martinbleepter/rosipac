@@ -7,6 +7,7 @@ export default function ProfilePage() {
   const [username, setUsername] = useState('');
   const [avatarFile, setAvatarFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
+  const [loading, setLoading] = useState(true);
   
   const cameraRef = useRef(null);
   const galleryRef = useRef(null);
@@ -21,22 +22,47 @@ export default function ProfilePage() {
   async function fetchProfile() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
-    const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single();
-    setProfile(data);
-    setUsername(data.username);
-    setPreviewUrl(data.avatar_url);
+    
+    const { data, error } = await supabase.from('profiles').select('*').eq('id', user.id).single();
+    
+    if (data) {
+      setProfile(data);
+      setUsername(data.username || user.email?.split('@')[0] || 'User');
+      setPreviewUrl(data.avatar_url);
+    } else {
+      // Fallback if profile row was missed during signup
+      const defaultName = user.email?.split('@')[0] || 'User';
+      setProfile({ id: user.id, username: defaultName });
+      setUsername(defaultName);
+    }
+    setLoading(false);
   }
 
   async function save() {
-    let avatarUrl = profile.avatar_url;
+    let avatarUrl = profile.avatar_url || previewUrl;
+    
     if (avatarFile) {
       const path = `${Date.now()}_${avatarFile.name}`;
-      await supabase.storage.from('rosipac-assets').upload(path, avatarFile);
+      const { error: uploadError } = await supabase.storage.from('rosipac-assets').upload(path, avatarFile);
+      if (uploadError) return alert("Upload failed: " + uploadError.message);
+      
       const { data } = supabase.storage.from('rosipac-assets').getPublicUrl(path);
       avatarUrl = data.publicUrl;
     }
-    await supabase.from('profiles').update({ username, avatar_url: avatarUrl }).eq('id', profile.id);
-    fetchProfile();
+
+    const { error } = await supabase.from('profiles').upsert({ 
+      id: profile.id, 
+      username, 
+      avatar_url: avatarUrl 
+    });
+
+    if (error) {
+      alert("Save failed: " + error.message);
+    } else {
+      alert("Profile updated!");
+      setPreviewUrl(avatarUrl);
+      fetchProfile();
+    }
   }
 
   const handleFileChange = (e) => {
@@ -53,11 +79,10 @@ export default function ProfilePage() {
     navigate('/auth');
   }
 
-  if (!profile) return <p className="p-6 text-center text-ink/50">Loading...</p>;
+  if (loading) return <p className="p-6 text-center text-ink/50">Loading...</p>;
 
   return (
     <div className="px-5 pt-8 pb-4">
-      {/* Top Header */}
       <div className="flex flex-col items-center gap-4 mb-10">
         <div className="relative">
           {previewUrl ? (
@@ -71,7 +96,7 @@ export default function ProfilePage() {
             ✏️
           </button>
         </div>
-        <h1 className="text-2xl font-display font-semibold">{username || 'Profile'}</h1>
+        <h1 className="text-2xl font-display font-semibold">{username}</h1>
       </div>
       
       <div className="flex flex-col gap-5">
@@ -95,11 +120,9 @@ export default function ProfilePage() {
         </button>
       </div>
 
-      {/* Hidden Inputs for Camera and Gallery */}
       <input type="file" accept="image/*" capture="user" ref={cameraRef} className="hidden" onChange={handleFileChange} />
       <input type="file" accept="image/*" ref={galleryRef} className="hidden" onChange={handleFileChange} />
 
-      {/* Action Sheet for Image Picker */}
       {showImagePicker && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm" onClick={() => setShowImagePicker(false)}>
           <div className="w-full bg-white rounded-t-3xl p-6 pb-12 flex flex-col gap-3 animate-slide-up" onClick={e => e.stopPropagation()}>
@@ -118,4 +141,4 @@ export default function ProfilePage() {
       )}
     </div>
   );
-        }
+            }
