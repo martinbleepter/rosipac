@@ -1,27 +1,15 @@
 import { useEffect, useState } from 'react';
 
-const STEPS = [
-  {
-    icon: '📦',
-    title: 'Welcome to ROSIPAC',
-    text: 'Track every item you own, share with your team, and never lose count again.',
-  },
-  {
-    icon: '➕',
-    title: 'Add your first item',
-    text: 'Tap the + button on the Inventory screen to snap a photo, give it a name, and set the quantity.',
-  },
-  {
-    icon: '🔔',
-    title: 'Stay in sync',
-    text: 'Share items with others. Everyone gets notified when someone edits, and every change is logged in History.',
-  },
+const steps = [
+  { selector: '#add-btn', text: 'Tap here to add a new inventory item.' },
+  { selector: '#nav-history', text: 'View all past actions and edits here.' },
+  { selector: '#nav-profile', text: 'Manage your account and log out here.' },
 ];
 
 export default function Onboarding({ userId }) {
   const [show, setShow] = useState(false);
   const [step, setStep] = useState(0);
-  const [exiting, setExiting] = useState(false);
+  const [rect, setRect] = useState(null);
 
   useEffect(() => {
     if (!userId) return;
@@ -29,89 +17,54 @@ export default function Onboarding({ userId }) {
     if (!localStorage.getItem(key)) setShow(true);
   }, [userId]);
 
-  function finish() {
-    setExiting(true);
-    setTimeout(() => {
-      localStorage.setItem(`rosipac_onboarded_${userId}`, '1');
-      setShow(false);
-    }, 500);
-  }
+  useEffect(() => {
+    if (!show) return;
+    const updateRect = () => {
+      const el = document.querySelector(steps[step].selector);
+      if (el) setRect(el.getBoundingClientRect());
+    };
+    updateRect();
+    window.addEventListener('resize', updateRect);
+    return () => window.removeEventListener('resize', updateRect);
+  }, [step, show]);
 
-  function next() {
-    if (step < STEPS.length - 1) setStep(step + 1);
-    else finish();
-  }
+  const finish = () => {
+    localStorage.setItem(`rosipac_onboarded_${userId}`, '1');
+    setShow(false);
+  };
 
-  if (!show) return null;
-  const s = STEPS[step];
+  if (!show || !rect) return null;
 
   return (
-    <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center p-6 transition-opacity duration-500 ${
-        exiting ? 'opacity-0 pointer-events-none' : 'opacity-100'
-      }`}
-    >
-      <div className="absolute inset-0 bg-ink/50 backdrop-blur-md" onClick={finish} />
-
+    <div className="fixed inset-0 z-[100] pointer-events-none">
+      {/* Spotlight effect */}
       <div
-        key={step}
-        className="relative w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl overflow-hidden"
+        className="absolute rounded-2xl transition-all duration-300 ease-out"
+        style={{
+          top: rect.top - 8,
+          left: rect.left - 8,
+          width: rect.width + 16,
+          height: rect.height + 16,
+          boxShadow: '0 0 0 9999px rgba(14, 20, 40, 0.75)',
+        }}
+      />
+      {/* Tooltip */}
+      <div
+        className="absolute bg-white p-4 rounded-2xl shadow-xl w-64 pointer-events-auto transition-all duration-300"
+        style={{
+          top: rect.top > window.innerHeight / 2 ? rect.top - 140 : rect.bottom + 20,
+          left: Math.max(16, Math.min(window.innerWidth - 280, rect.left - 100)),
+        }}
       >
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute inset-0 bg-brand origin-left animate-mask-slide" />
-        </div>
-
-        <div className="relative">
-          <div
-            className="text-5xl mb-4 animate-fade-up"
-            style={{ animationDelay: '150ms' }}
+        <p className="text-sm text-ink mb-4">{steps[step].text}</p>
+        <div className="flex justify-between items-center">
+          <span className="text-xs text-ink/40 font-medium">Step {step + 1} of {steps.length}</span>
+          <button
+            onClick={() => (step < steps.length - 1 ? setStep(step + 1) : finish())}
+            className="bg-brand text-white text-xs font-medium px-4 py-2 rounded-xl"
           >
-            {s.icon}
-          </div>
-          <h2
-            className="font-display text-2xl mb-2 animate-fade-up"
-            style={{ animationDelay: '250ms' }}
-          >
-            {s.title}
-          </h2>
-          <p
-            className="text-sm text-ink/70 mb-6 leading-relaxed animate-fade-up"
-            style={{ animationDelay: '350ms' }}
-          >
-            {s.text}
-          </p>
-
-          <div
-            className="flex items-center justify-between animate-fade-up"
-            style={{ animationDelay: '450ms' }}
-          >
-            <div className="flex gap-1.5">
-              {STEPS.map((_, i) => (
-                <div
-                  key={i}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    i === step ? 'w-6 bg-brand' : 'w-1.5 bg-ink/20'
-                  }`}
-                />
-              ))}
-            </div>
-            <div className="flex gap-2">
-              {step < STEPS.length - 1 && (
-                <button
-                  onClick={finish}
-                  className="px-3 py-2 text-sm text-ink/60"
-                >
-                  Skip
-                </button>
-              )}
-              <button
-                onClick={next}
-                className="px-4 py-2 rounded-xl bg-brand text-white text-sm font-medium"
-              >
-                {step < STEPS.length - 1 ? 'Next' : 'Get Started'}
-              </button>
-            </div>
-          </div>
+            {step < steps.length - 1 ? 'Next' : 'Got it'}
+          </button>
         </div>
       </div>
     </div>
