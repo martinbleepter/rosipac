@@ -19,22 +19,23 @@ export default function HistoryPage() {
 
   return (
     <MaskReveal>
-      <div className="p-4">
-        <h1 className="text-2xl font-bold mb-4">Activity History</h1>
-        <div className="space-y-3">
+      <div className="px-5 pt-8 pb-4">
+        <h1 className="text-2xl font-bold mb-6">Activity History</h1>
+        
+        <div className="flex flex-col gap-4">
           {logs.map(log => (
-            <div key={log.id} className="p-4 bg-white rounded-2xl shadow-sm">
-              <p className="text-sm">
-                <strong className="font-display">{log.user.username}</strong> {log.action}{' '}
-                <strong>{log.item?.name}</strong>
+            <div key={log.id} className="p-5 bg-white rounded-2xl shadow-sm flex flex-col gap-2">
+              <p className="text-sm text-ink/80">
+                <strong className="font-display text-ink">{log.user.username}</strong> {log.action}{' '}
+                <strong className="text-ink">{log.item?.name}</strong>
               </p>
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-xs text-ink/40">
                 {new Date(log.created_at).toLocaleString()}
               </p>
             </div>
           ))}
           {logs.length === 0 && (
-            <p className="text-center text-gray-400 mt-10">No activity yet.</p>
+            <p className="text-center text-ink/40 mt-10">No activity yet.</p>
           )}
         </div>
       </div>
