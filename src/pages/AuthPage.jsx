@@ -30,15 +30,22 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen px-6">
-      <img src="/logo.png" alt="ROSIPAC" className="w-24 mb-6 rounded-2xl" />
-      <h1 className="text-2xl font-semibold mb-6">
-        {mode === 'login' ? 'Login' : 'Create Account'}
+    <div className="flex flex-col items-center justify-center min-h-screen px-6 py-12">
+      {/* Constrained logo size so it doesn't overflow */}
+      <img 
+        src="/logo.png" 
+        alt="ROSIPAC" 
+        className="w-full max-w-[120px] h-auto object-contain mb-10 rounded-2xl" 
+      />
+      
+      <h1 className="text-2xl font-semibold mb-8 text-ink">
+        {mode === 'login' ? 'Welcome Back' : 'Create Account'}
       </h1>
-      <form onSubmit={handle} className="w-full max-w-sm space-y-4">
+
+      <form onSubmit={handle} className="w-full max-w-sm flex flex-col gap-4">
         {mode === 'signup' && (
           <input
-            className="w-full p-3 rounded-xl bg-white shadow-sm border-0 focus:ring-2 focus:ring-brand outline-none"
+            className="w-full px-5 py-4 rounded-2xl bg-white shadow-sm border-0 focus:ring-2 focus:ring-brand outline-none text-sm"
             placeholder="Username"
             value={username}
             onChange={e => setUsername(e.target.value)}
@@ -46,7 +53,7 @@ export default function AuthPage() {
           />
         )}
         <input
-          className="w-full p-3 rounded-xl bg-white shadow-sm border-0 focus:ring-2 focus:ring-brand outline-none"
+          className="w-full px-5 py-4 rounded-2xl bg-white shadow-sm border-0 focus:ring-2 focus:ring-brand outline-none text-sm"
           type="email"
           placeholder="Email"
           value={email}
@@ -54,22 +61,24 @@ export default function AuthPage() {
           required
         />
         <input
-          className="w-full p-3 rounded-xl bg-white shadow-sm border-0 focus:ring-2 focus:ring-brand outline-none"
+          className="w-full px-5 py-4 rounded-2xl bg-white shadow-sm border-0 focus:ring-2 focus:ring-brand outline-none text-sm"
           type="password"
           placeholder="Password"
           value={password}
           onChange={e => setPassword(e.target.value)}
           required
         />
+        
         <button
           type="submit"
-          className="w-full py-3 rounded-xl bg-brand text-white font-medium hover:opacity-90 transition"
+          className="w-full py-4 mt-2 rounded-2xl bg-brand text-white font-medium hover:opacity-90 transition text-sm shadow-md"
         >
           {mode === 'login' ? 'Sign In' : 'Sign Up'}
         </button>
       </form>
+
       <button
-        className="mt-4 text-sm text-brand underline"
+        className="mt-8 text-sm text-brand font-medium"
         onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}
       >
         {mode === 'login' ? 'Create an account' : 'Already have an account?'}
