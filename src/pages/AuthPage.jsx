@@ -31,14 +31,14 @@ export default function AuthPage() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen px-6">
-      <img src="/logo.png" alt="ROSIPAC" className="w-24 mb-6" />
+      <img src="/logo.png" alt="ROSIPAC" className="w-24 mb-6 rounded-2xl" />
       <h1 className="text-2xl font-semibold mb-6">
         {mode === 'login' ? 'Login' : 'Create Account'}
       </h1>
       <form onSubmit={handle} className="w-full max-w-sm space-y-4">
         {mode === 'signup' && (
           <input
-            className="w-full p-3 rounded-xl bg-white shadow-sm border-0 focus:ring-2 focus:ring-[#0A369D]"
+            className="w-full p-3 rounded-xl bg-white shadow-sm border-0 focus:ring-2 focus:ring-brand outline-none"
             placeholder="Username"
             value={username}
             onChange={e => setUsername(e.target.value)}
@@ -46,7 +46,7 @@ export default function AuthPage() {
           />
         )}
         <input
-          className="w-full p-3 rounded-xl bg-white shadow-sm border-0 focus:ring-2 focus:ring-[#0A369D]"
+          className="w-full p-3 rounded-xl bg-white shadow-sm border-0 focus:ring-2 focus:ring-brand outline-none"
           type="email"
           placeholder="Email"
           value={email}
@@ -54,7 +54,7 @@ export default function AuthPage() {
           required
         />
         <input
-          className="w-full p-3 rounded-xl bg-white shadow-sm border-0 focus:ring-2 focus:ring-[#0A369D]"
+          className="w-full p-3 rounded-xl bg-white shadow-sm border-0 focus:ring-2 focus:ring-brand outline-none"
           type="password"
           placeholder="Password"
           value={password}
@@ -63,17 +63,17 @@ export default function AuthPage() {
         />
         <button
           type="submit"
-          className="w-full py-3 rounded-xl bg-[#0A369D] text-white font-medium hover:opacity-90 transition"
+          className="w-full py-3 rounded-xl bg-brand text-white font-medium hover:opacity-90 transition"
         >
           {mode === 'login' ? 'Sign In' : 'Sign Up'}
         </button>
       </form>
       <button
-        className="mt-4 text-sm text-[#0A369D] underline"
+        className="mt-4 text-sm text-brand underline"
         onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}
       >
         {mode === 'login' ? 'Create an account' : 'Already have an account?'}
       </button>
     </div>
   );
-}
+            }
