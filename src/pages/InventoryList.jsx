@@ -32,24 +32,15 @@ export default function InventoryList() {
       <div className="flex flex-col gap-4">
         {items.map(item => (
           <MaskReveal key={item.id}>
-            <Link
-              to={`/item/${item.id}`}
-              className="block p-4 bg-white rounded-2xl shadow-sm hover:shadow-md transition"
-            >
+            <Link to={`/item/${item.id}`} className="block p-4 bg-white rounded-2xl shadow-sm hover:shadow-md transition">
               <div className="flex items-center gap-4">
                 {item.image_url && (
-                  <img
-                    src={item.image_url}
-                    alt={item.name}
-                    className="w-16 h-16 rounded-xl object-cover shrink-0"
-                  />
+                  <img src={item.image_url} alt={item.name} className="w-16 h-16 rounded-xl object-cover shrink-0" />
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-base truncate">{item.name}</p>
                   <p className="text-sm text-ink/60 mt-0.5">Qty: {item.quantity}</p>
-                  <p className="text-xs text-ink/40 font-display mt-1 truncate">
-                    by {item.owner.username}
-                  </p>
+                  <p className="text-xs text-ink/40 font-display mt-1 truncate">by {item.owner.username}</p>
                 </div>
               </div>
             </Link>
@@ -64,6 +55,7 @@ export default function InventoryList() {
       </div>
 
       <Link
+        id="add-btn"
         to="/item/new"
         className="fixed bottom-[max(6rem,calc(env(safe-area-inset-bottom)+5rem))] right-6 z-30 w-14 h-14 rounded-full bg-brand text-white flex items-center justify-center shadow-lg text-3xl font-light pb-1"
       >
