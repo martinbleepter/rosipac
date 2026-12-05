@@ -4,6 +4,7 @@ import MaskReveal from '../components/MaskReveal';
 
 export default function HistoryPage() {
   const [logs, setLogs] = useState([]);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     fetchLogs();
@@ -17,13 +18,29 @@ export default function HistoryPage() {
     if (!error) setLogs(data);
   }
 
+  const filteredLogs = logs.filter(log => {
+    const term = search.toLowerCase();
+    return (
+      log.user.username.toLowerCase().includes(term) ||
+      (log.item?.name || '').toLowerCase().includes(term) ||
+      log.action.toLowerCase().includes(term)
+    );
+  });
+
   return (
     <MaskReveal>
       <div className="px-5 pt-8 pb-4">
         <h1 className="text-2xl font-bold mb-6">Activity History</h1>
         
+        <input
+          className="w-full px-4 py-3 mb-6 rounded-xl bg-white shadow-sm border-0 focus:ring-2 focus:ring-brand outline-none text-sm"
+          placeholder="Search by item, user, or action..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+        />
+
         <div className="flex flex-col gap-4">
-          {logs.map(log => (
+          {filteredLogs.map(log => (
             <div key={log.id} className="p-5 bg-white rounded-2xl shadow-sm flex flex-col gap-2">
               <p className="text-sm text-ink/80">
                 <strong className="font-display text-ink">{log.user.username}</strong> {log.action}{' '}
@@ -34,8 +51,8 @@ export default function HistoryPage() {
               </p>
             </div>
           ))}
-          {logs.length === 0 && (
-            <p className="text-center text-ink/40 mt-10">No activity yet.</p>
+          {filteredLogs.length === 0 && (
+            <p className="text-center text-ink/40 mt-10">No matching activity found.</p>
           )}
         </div>
       </div>
