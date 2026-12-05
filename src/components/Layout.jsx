@@ -31,23 +31,24 @@ export default function Layout({ children }) {
   ];
 
   return (
-    <div className="min-h-screen pb-28 bg-transparent text-ink">
+    <div className="min-h-screen pb-32 bg-transparent text-ink">
       {children}
 
       {toast && (
-        <div className="fixed top-4 inset-x-4 z-50 glass-toast text-white p-4 rounded-2xl animate-fade-up">
+        <div className="fixed top-6 inset-x-5 z-50 glass-toast text-white px-5 py-4 rounded-2xl animate-fade-up shadow-xl">
           <p className="font-medium text-sm">{toast.title}</p>
-          <p className="text-xs opacity-90 mt-0.5">{toast.body}</p>
+          <p className="text-xs opacity-90 mt-1">{toast.body}</p>
         </div>
       )}
 
-      <nav className="fixed bottom-0 inset-x-0 z-40 glass-nav flex justify-around py-3 rounded-t-2xl">
+      {/* Uses safe-area padding for modern phones */}
+      <nav className="fixed bottom-0 inset-x-0 z-40 glass-nav flex justify-around pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] rounded-t-3xl">
         {navItems.map(n => (
           <Link
             key={n.to}
             to={n.to}
-            className={`text-sm font-medium px-3 py-1 rounded-xl transition-colors ${
-              pathname === n.to ? 'text-brand' : 'text-ink/60'
+            className={`text-sm font-medium px-5 py-2 rounded-2xl transition-colors ${
+              pathname === n.to ? 'text-brand bg-brand/5' : 'text-ink/60'
             }`}
           >
             {n.label}
