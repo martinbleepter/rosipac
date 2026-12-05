@@ -25,27 +25,25 @@ export default function Layout({ children }) {
   }, []);
 
   const navItems = [
-    { to: '/', label: 'Inventory' },
-    { to: '/history', label: 'History' },
-    { to: '/profile', label: 'Profile' },
+    { to: '/', label: 'Inventory', id: 'nav-inventory' },
+    { to: '/history', label: 'History', id: 'nav-history' },
+    { to: '/profile', label: 'Profile', id: 'nav-profile' },
   ];
 
   return (
     <div className="min-h-screen pb-32 bg-transparent text-ink">
       {children}
-
       {toast && (
         <div className="fixed top-6 inset-x-5 z-50 glass-toast text-white px-5 py-4 rounded-2xl animate-fade-up shadow-xl">
           <p className="font-medium text-sm">{toast.title}</p>
           <p className="text-xs opacity-90 mt-1">{toast.body}</p>
         </div>
       )}
-
-      {/* Uses safe-area padding for modern phones */}
       <nav className="fixed bottom-0 inset-x-0 z-40 glass-nav flex justify-around pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] rounded-t-3xl">
         {navItems.map(n => (
           <Link
             key={n.to}
+            id={n.id}
             to={n.to}
             className={`text-sm font-medium px-5 py-2 rounded-2xl transition-colors ${
               pathname === n.to ? 'text-brand bg-brand/5' : 'text-ink/60'
