@@ -24,31 +24,30 @@ export default function InventoryList() {
   }
 
   return (
-    <div className="p-4">
-      <header className="flex justify-between items-center mb-6">
+    <div className="px-5 pt-8 pb-4">
+      <header className="flex justify-between items-center mb-8">
         <h1 className="text-2xl font-bold">Inventory</h1>
-        <Link to="/profile" className="text-sm text-brand">Profile</Link>
       </header>
 
-      <div className="space-y-3">
+      <div className="flex flex-col gap-4">
         {items.map(item => (
           <MaskReveal key={item.id}>
             <Link
               to={`/item/${item.id}`}
               className="block p-4 bg-white rounded-2xl shadow-sm hover:shadow-md transition"
             >
-              <div className="flex items-center space-x-3">
+              <div className="flex items-center gap-4">
                 {item.image_url && (
                   <img
                     src={item.image_url}
                     alt={item.name}
-                    className="w-14 h-14 rounded-xl object-cover"
+                    className="w-16 h-16 rounded-xl object-cover shrink-0"
                   />
                 )}
-                <div>
-                  <p className="font-semibold">{item.name}</p>
-                  <p className="text-sm text-gray-500">Qty: {item.quantity}</p>
-                  <p className="text-xs text-gray-400 font-display">
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-base truncate">{item.name}</p>
+                  <p className="text-sm text-ink/60 mt-0.5">Qty: {item.quantity}</p>
+                  <p className="text-xs text-ink/40 font-display mt-1 truncate">
                     by {item.owner.username}
                   </p>
                 </div>
@@ -57,13 +56,16 @@ export default function InventoryList() {
           </MaskReveal>
         ))}
         {items.length === 0 && (
-          <p className="text-center text-gray-400 mt-10">No items yet. Add one below.</p>
+          <div className="text-center py-12">
+            <p className="text-ink/40">No items yet.</p>
+            <p className="text-sm text-ink/30 mt-1">Tap + to add your first item.</p>
+          </div>
         )}
       </div>
 
       <Link
         to="/item/new"
-        className="fixed bottom-24 right-6 z-30 w-14 h-14 rounded-full bg-brand text-white flex items-center justify-center shadow-lg text-2xl font-bold"
+        className="fixed bottom-[max(6rem,calc(env(safe-area-inset-bottom)+5rem))] right-6 z-30 w-14 h-14 rounded-full bg-brand text-white flex items-center justify-center shadow-lg text-3xl font-light pb-1"
       >
         +
       </Link>
