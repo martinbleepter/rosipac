@@ -54,40 +54,60 @@ export default function ProfilePage() {
     navigate('/auth');
   }
 
-  if (!profile) return <p className="p-4">Loading...</p>;
+  if (!profile) return <p className="p-6 text-center text-ink/50">Loading...</p>;
 
   return (
-    <div className="p-4">
-      <h1 className="text-2xl font-display mb-6">{username || 'Profile'}</h1>
-      <div className="space-y-4">
-        {profile.avatar_url && (
-          <img
-            src={profile.avatar_url}
-            alt="Avatar"
-            className="w-20 h-20 rounded-full object-cover"
+    <div className="px-5 pt-8 pb-4">
+      <h1 className="text-2xl font-display mb-8">{username || 'Profile'}</h1>
+      
+      <div className="flex flex-col gap-6">
+        <div className="flex items-center gap-5 bg-white p-5 rounded-3xl shadow-sm">
+          {profile.avatar_url ? (
+            <img
+              src={profile.avatar_url}
+              alt="Avatar"
+              className="w-20 h-20 rounded-full object-cover shrink-0 border-2 border-paper shadow-sm"
+            />
+          ) : (
+            <div className="w-20 h-20 rounded-full bg-paper flex items-center justify-center text-2xl shrink-0 text-brand font-bold">
+              {username.charAt(0).toUpperCase()}
+            </div>
+          )}
+          
+          <div className="flex-1 min-w-0">
+            <label className="text-xs text-ink/60 font-medium mb-1 block">Change Avatar</label>
+            <input type="file" accept="image/*" onChange={e => setAvatarFile(e.target.files[0])} className="text-sm w-full" />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2">
+           <label className="text-xs text-ink/60 font-medium ml-1">Username</label>
+           <input
+            className="w-full px-5 py-4 rounded-2xl bg-white shadow-sm border-0 focus:ring-2 focus:ring-brand outline-none text-sm"
+            value={username}
+            onChange={e => setUsername(e.target.value)}
           />
-        )}
-        <input
-          className="w-full p-3 rounded-xl bg-white shadow-sm border-0"
-          value={username}
-          onChange={e => setUsername(e.target.value)}
-        />
-        <input type="file" accept="image/*" onChange={e => setAvatarFile(e.target.files[0])} />
+        </div>
+
         <button
           onClick={save}
-          className="w-full py-3 rounded-xl bg-brand text-white font-medium"
+          className="w-full py-4 mt-2 rounded-2xl bg-brand text-white font-medium shadow-md"
         >
-          Save
+          Save Changes
         </button>
+        
+        <div className="h-px w-full bg-ink/5 my-2"></div>
+
         <button
           onClick={enablePush}
-          className="w-full py-3 rounded-xl bg-ink text-white font-medium"
+          className="w-full py-4 rounded-2xl bg-ink text-white font-medium shadow-md"
         >
           Enable Push Notifications
         </button>
+        
         <button
           onClick={logout}
-          className="w-full py-3 rounded-xl bg-red-500 text-white font-medium"
+          className="w-full py-4 rounded-2xl bg-red-50 text-red-600 font-medium"
         >
           Log Out
         </button>
